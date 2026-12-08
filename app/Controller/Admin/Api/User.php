@@ -169,6 +169,10 @@ class User extends Manage
             }
         }
 
+        if ($businessLevelId > 0) {
+            \App\Util\Schema::ensureSubstationPremiumRules();
+        }
+
         $user = DB::transaction(function () use (
             $map,
             $groupId,
@@ -227,6 +231,7 @@ class User extends Manage
                 $business->user_id = $user->id;
                 $business->create_time = Date::current();
                 $business->master_display = 1;
+                $business->premium = Business::DEFAULT_PREMIUM;
                 $business->save();
             }
 

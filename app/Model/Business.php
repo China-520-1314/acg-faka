@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Business extends Model
 {
+    public const DEFAULT_PREMIUM = 5;
+
     /**
      * @var string
      */

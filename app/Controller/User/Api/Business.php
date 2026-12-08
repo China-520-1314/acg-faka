@@ -38,6 +38,8 @@ class Business extends User
         // 用余额开通商户等级同属资金操作：开启了资金二次验证的会员需先过 TOTP（窗口内免重复）。
         \App\Util\FundGuard::assert($this->getUser());
 
+        \App\Util\Schema::ensureSubstationPremiumRules();
+
         $userId = (int)$this->getUser()->id;
         DB::transaction(function () use ($levelId, $userId) {
             $observedUser = \App\Model\User::query()
@@ -95,6 +97,7 @@ class Business extends User
                 $business->user_id = $user->id;
                 $business->create_time = Date::current();
                 $business->master_display = 1;
+                $business->premium = \App\Model\Business::DEFAULT_PREMIUM;
                 $business->save();
             }
         });
