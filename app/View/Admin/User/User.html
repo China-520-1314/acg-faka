@@ -12,6 +12,29 @@
         overflow: hidden;
     }
 
+    .md-user-business-detail {
+        padding: 12px 16px;
+    }
+
+    .md-user-business-detail .md-detail__row {
+        display: grid;
+        grid-template-columns: minmax(82px, 26%) minmax(0, 1fr);
+        gap: 12px;
+        padding: 8px 0;
+    }
+
+    .md-user-business-detail .md-detail__value {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .md-user-business-layer .layui-layer-content {
+        max-height: calc(100dvh - 110px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
     @media (max-width: 991.98px) {
         html[data-admin-layout="mobile"] .md-user-qr-layer .layui-layer-content {
             display: grid;
@@ -59,13 +82,15 @@
 
             <!--begin::Tables Widget 9-->
             <h2 class="admin-mobile-only-section">#{t("会员列表")}</h2>
+            #{if $user.type == 0}
+                <div class="mb-3">
+                    <button type="button" class="btn btn-sm btn-light-primary btn-substation-premium">#{t("批量设置分站加价")}</button>
+                </div>
+            #{/if}
             <div class="card mb-5 mb-xl-8">
                 <!--begin::Header-->
                 <div class="card-header">
                     <div class="card-toolbar">
-                        #{if $user.type == 0}
-                            <button type="button" class="btn btn-sm btn-light-primary btn-substation-premium me-3">#{t("批量设置分站加价")}</button>
-                        #{/if}
                         <button class="btn btn-sm btn-light-primary handle me-3"><i class="fa-duotone fa-regular fa-user-pen"></i>#{t("修改会员等级")}
                         </button>
                         <button class="btn btn-sm btn-light-danger btn-app-del me-3"><i class="fa-duotone fa-regular fa-trash-can"></i> #{t("移除选中用户")} </button>
@@ -88,7 +113,7 @@
 </div>
 <!--end::Content-->
 
-#{ready("/assets/admin/controller/user/index.js")}
+#{ready("/assets/admin/controller/user/index.js?rev=member-dialogs-2")}
 <!--start::HOOK-->
 #{hook(\App\Consts\Hook::ADMIN_VIEW_USER_FOOTER)}
 <!--end::HOOK-->

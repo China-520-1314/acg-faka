@@ -25,7 +25,7 @@
             controllerLayers.forEach(index => layer.close(index));
             controllerLayers.clear();
             businessRows.clear();
-            $('.handle, .btn-app-del').off('.mdAdminUserToolbar');
+            $('.handle, .btn-app-del, .btn-substation-premium').off('.mdAdminUserToolbar');
             $(document).off('.mdUserBusinessDetails');
             if (accountConfirmationOpen && typeof Swal !== 'undefined') Swal.close();
             accountConfirmationOpen = false;
@@ -61,7 +61,7 @@
             done: () => table.refresh()
         });
     };
-    $('.btn-substation-premium').on('click', () => openSubstationPremium());
+    $('.btn-substation-premium').on('click.mdAdminUserToolbar', () => openSubstationPremium());
     const inputMeta = (name, attributes) => form => {
         $('.' + form.unique + ' input[name="' + name + '"]').attr(attributes);
     };
@@ -168,6 +168,7 @@
         return `<div class="md-detail md-user-business-detail">
             <div class="md-detail__header">${mdUserCell({avatar: escapeHtml(avatar), username: escapeHtml(shopName), id: escapeHtml(row.id)})}</div>
             <div class="md-detail__body">
+                ${detailRow(i18n('店铺名称'), detailValue(business.shop_name))}
                 ${detailRow(i18n('浏览器标题'), detailValue(business.title))}
                 ${detailRow(i18n('店铺公告'), detailValue(business.notice))}
                 ${detailRow(i18n('客服 QQ'), detailValue(business.service_qq))}
@@ -184,56 +185,24 @@
             </div>
         </div>`;
     };
-    const renderLegacyBusinessDetail = (row, statistics) => {
-        const business = row.business || {};
-        const link = (value, hostOnly = false) => {
-            const label = detailValue(value);
-            if (label === '-') return label;
-            return safeExternalLink(value, hostOnly);
-        };
-        return `<div style="padding:0;" class="more-table"><table class="layui-table"><tbody>
-            <tr><td colspan="2" style="text-align:center;"><img src="${escapeHtml(row.avatar || '/favicon.ico')}" alt="" style="height:80px;width:80px;border-radius:100%;box-shadow:1px 1px 10px 1px #ed9b9bb3;"></td></tr>
-            <tr><td>${i18n('店铺名称')}</td><td>${detailValue(business.shop_name)}</td></tr>
-            <tr><td>${i18n('浏览器标题')}</td><td>${detailValue(business.title)}</td></tr>
-            <tr><td>${i18n('店铺公告')}</td><td>${detailValue(business.notice)}</td></tr>
-            <tr><td>${i18n('客服')}QQ</td><td>${detailValue(business.service_qq)}</td></tr>
-            <tr><td>${i18n('客服链接')}</td><td>${link(business.service_url)}</td></tr>
-            <tr><td>${i18n('子域名')}</td><td>${link(business.subdomain, true)}</td></tr>
-            <tr><td>${i18n('绑定域名')}</td><td>${link(business.topdomain, true)}</td></tr>
-            <tr><td>${i18n('主站商品')}</td><td>${business.master_display == 1 ? '<span style="color:green;">' + i18n('显示') + '</span>' : '<span style="color:green;">' + i18n('隐藏') + '</span>'}</td></tr>
-            <tr><td>${i18n('创建时间')}</td><td>${detailValue(business.create_time)}</td></tr>
-            <tr><td>${i18n('今日交易')}</td><td>${detailValue(statistics.today_order_amount)}</td></tr>
-            <tr><td>${i18n('昨日交易')}</td><td>${detailValue(statistics.yesterday_order_amount)}</td></tr>
-            <tr><td>${i18n('本周交易')}</td><td>${detailValue(statistics.week_order_amount)}</td></tr>
-            <tr><td>${i18n('本月交易')}</td><td>${detailValue(statistics.month_order_amount)}</td></tr>
-            <tr><td>${i18n('总交易')}</td><td>${detailValue(statistics.total_order_amount)}</td></tr>
-        </tbody></table></div>`;
-    };
     const openBusinessDetail = row => {
         const userId = Number(row?.id || 0);
         if (!userId || !row?.business_level || !row?.business) return;
         util.get(`/admin/api/user/statistics?id=${userId}`, statistics => {
             if (!controllerActive) return;
-            const mobile = mobileAdminEnabled();
-            component.popup({
-                submit: false,
-                maxmin: false,
-                tab: [{
-                    name: mobile
-                        ? `<i class="fa-duotone fa-regular fa-store"></i> ${i18n('商户详情')}`
-                        : `<i class="fa-duotone fa-regular fa-face-viewfinder"></i> ${i18n('查看商家')}`,
-                    form: [{
-                        title: false,
-                        name: 'business_detail',
-                        type: 'custom',
-                        complete: (form, dom) => dom.html(mobile
-                            ? renderBusinessDetail(row, statistics || {})
-                            : renderLegacyBusinessDetail(row, statistics || {}))
-                    }]
-                }],
-                autoPosition: true,
-                height: 'auto',
-                width: '520px'
+            const title = i18n('商户详情');
+            const content = renderBusinessDetail(row, statistics || {});
+            if (mobileAdminEnabled() && window.AdminMobile.openSheet({id: 'user-business-detail', title, content})) {
+                return;
+            }
+            openControllerLayer({
+                type: 1,
+                title,
+                skin: 'md-user-business-layer',
+                area: ['min(640px, calc(100vw - 32px))', 'auto'],
+                offset: '32px',
+                shadeClose: true,
+                content
             });
         });
     };
@@ -644,18 +613,18 @@
                     }
                 },
                 {
-                    icon: 'fa-duotone fa-regular fa-percent text-primary',
-                    title: '设置分站加价',
-                    tips: '设置分站加价',
-                    show: row => Boolean(row?.business && $('.btn-substation-premium').length),
-                    click: (event, value, row) => openSubstationPremium(row)
-                },
-                {
                     icon: 'fa-duotone fa-regular fa-store text-primary',
                     title: '查看商户',
                     tips: '查看商户',
                     show: row => mobileAdminEnabled() && Boolean(row?.business_level && row?.business),
                     click: (event, value, row) => openBusinessDetail(row)
+                },
+                {
+                    icon: 'fa-duotone fa-regular fa-percent text-primary',
+                    title: '设置分站加价',
+                    tips: '设置分站加价',
+                    show: row => Boolean(row?.business && $('.btn-substation-premium').length),
+                    click: (event, value, row) => openSubstationPremium(row)
                 }
             ]
         },
