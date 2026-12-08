@@ -76,6 +76,44 @@ class User extends Manage
         return $this->json(data: $data);
     }
 
+    #[Interceptor(Owner::class, Interceptor::TYPE_API)]
+    public function substationPremium(): array
+    {
+        if ($this->request->method() !== 'POST') {
+            throw new JSONException('请使用 POST 保存分站加价');
+        }
+
+        $scope = $_POST['scope'] ?? null;
+        $userId = filter_var($_POST['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $premium = filter_var($_POST['premium'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 0, 'max_range' => 100000],
+        ]);
+        if (!in_array($scope, ['all', 'single'], true) || ($scope === 'single' && !$userId)) {
+            throw new JSONException('请选择要修改的分站');
+        }
+        if ($premium === false) {
+            throw new JSONException('加价百分比只能填写 0–100000 的整数');
+        }
+
+        \App\Util\Schema::ensureSubstationPremiumRules();
+        $count = DB::transaction(function () use ($scope, $userId, $premium): int {
+            $shops = Business::query();
+            if ($scope === 'single') {
+                $shops->where('user_id', $userId);
+            }
+            $ids = $shops->orderBy('id')->lockForUpdate()->pluck('id');
+            if ($ids->isEmpty()) {
+                throw new JSONException('没有可设置的分站');
+            }
+            Business::query()->whereIn('id', $ids)->update(['premium' => $premium]);
+            $target = $scope === 'all' ? '所有分站' : "会员 {$userId} 的分站";
+            ManageLog::log($this->getManage(), "设置{$target}默认加价为 {$premium}%");
+            return $ids->count();
+        });
+
+        return $this->json(200, "已保存 {$count} 个分站的默认加价");
+    }
+
     /**
      * @return array
      * @throws JSONException

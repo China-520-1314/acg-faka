@@ -33,7 +33,7 @@
                 levelId: groupId
             }, res => {
                 layer.msg(i18n("开通成功"));
-                window.location.href = "/user/business/index";
+                window.location.href = getVar('_business_page') || "/user/business/index";
             });
         });
 

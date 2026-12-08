@@ -182,6 +182,14 @@ if (!function_exists("user_header_nav")) {
                 "target" => "_self",
                 "match" => "/user/index/query",
             ],
+            "agent" => [
+                "name" => lang("申请代理分站", "tpl"),
+                "url" => "/user/business/agent",
+                "icon" => "fa-duotone fa-regular fa-store",
+                "micon" => "storefront",
+                "target" => "_self",
+                "match" => "/user/business/agent",
+            ],
         ];
 
         $items = [];

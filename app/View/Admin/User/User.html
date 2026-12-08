@@ -63,6 +63,9 @@
                 <!--begin::Header-->
                 <div class="card-header">
                     <div class="card-toolbar">
+                        #{if $user.type == 0}
+                            <button type="button" class="btn btn-sm btn-light-primary btn-substation-premium me-3">#{t("批量设置分站加价")}</button>
+                        #{/if}
                         <button class="btn btn-sm btn-light-primary handle me-3"><i class="fa-duotone fa-regular fa-user-pen"></i>#{t("修改会员等级")}
                         </button>
                         <button class="btn btn-sm btn-light-danger btn-app-del me-3"><i class="fa-duotone fa-regular fa-trash-can"></i> #{t("移除选中用户")} </button>

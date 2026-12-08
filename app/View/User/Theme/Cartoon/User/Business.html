@@ -1,8 +1,25 @@
 #{include file="../Common/Header.html"}
+#{if $agent}
+    #{assign var="businessPage" value="/user/business/agent"}
+#{else}
+    #{assign var="businessPage" value="/user/business/index"}
+#{/if}
 #{set_script_var([
-    "_business_notice_var" => $business.notice
+    "_business_notice_var" => $business.notice,
+    "_business_page" => $businessPage
 ])}
 <div class="uc-main">
+    #{if $agent}
+        <section class="uc-card">
+            <div class="uc-card__head">
+                <span class="material-icons-outlined" aria-hidden="true">storefront</span>
+                <h1 class="uc-card__title mb-0">#{t("申请代理分站")}</h1>
+            </div>
+            <div class="uc-card__body">
+                #{if $business}#{t("在这里管理分站资料、商品定价和域名。")}#{else}#{t("选择商户套餐开通分站，即可在自己的店铺销售主站商品并赚取差价。")}#{/if}
+            </div>
+        </section>
+    #{/if}
     #{if !$business || $purchase == 1 && $business}
         <div class="uc-card">
             <div class="uc-card__head">
@@ -46,7 +63,7 @@
 
                     <div class="uc-plan-actions">
                         <button type="button" class="uc-cta payButton"><span class="material-icons-outlined">#{if !$business}rocket_launch#{else}workspace_premium#{/if}</span>#{if !$business}#{t("立即开通")}#{/if}#{if $purchase == 1}#{t("立即升级")}#{/if}</button>
-                        #{if $purchase == 1}<a href="/user/business/index" class="uc-cta uc-cta--ghost"><span class="material-icons-outlined">arrow_back</span>#{t("返回店铺")}</a>#{/if}
+                        #{if $purchase == 1}<a href="#{$businessPage}" class="uc-cta uc-cta--ghost"><span class="material-icons-outlined">arrow_back</span>#{t("返回店铺")}</a>#{/if}
                     </div>
                 </form>
             </div>
@@ -75,7 +92,7 @@
                     #{/if}
                 </div>
                 #{if count($level) > 0}
-                <a class="uc-mstatus__up" href="/user/business/index?purchase=1">
+                <a class="uc-mstatus__up" href="#{$businessPage}?purchase=1">
                     <span class="material-icons-outlined">rocket_launch</span>#{t("我要升级")}
                 </a>
                 #{/if}
@@ -178,7 +195,7 @@
         #{else}
             <div class="uc-card">
                 <div class="uc-card__body">
-                    <blockquote class="elem-quote" style="margin-bottom:0;">#{t("您当前商户等级暂不支持店铺功能，")}<a href="/user/business/index?purchase=1" style="color:var(--md-primary);font-weight:700;">#{t("立即升级")}</a></blockquote>
+                    <blockquote class="elem-quote" style="margin-bottom:0;">#{t("您当前商户等级暂不支持店铺功能，")}<a href="#{$businessPage}?purchase=1" style="color:var(--md-primary);font-weight:700;">#{t("立即升级")}</a></blockquote>
                 </div>
             </div>
         #{/if}

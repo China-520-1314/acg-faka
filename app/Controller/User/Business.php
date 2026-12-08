@@ -20,7 +20,16 @@ class Business extends User
      */
     public function index(): string
     {
+        return $this->renderBusiness(false);
+    }
 
+    public function agent(): string
+    {
+        return $this->renderBusiness(true);
+    }
+
+    private function renderBusiness(bool $agent): string
+    {
         $user = $this->getUser();
         $businessLevel = $user->businessLevel;
         $level = BusinessLevel::query()->orderBy("price", "asc");
@@ -38,11 +47,12 @@ class Business extends User
             }
         }
 
-        return $this->theme("我的店铺", "BUSINESS", "User/Business.html", [
+        return $this->theme($agent ? "申请代理分站" : "我的店铺", "BUSINESS", "User/Business.html", [
             "me" => $user->toArray(),
             "level" => $level,
             "business" => $business,
-            "purchase" => (int)$_GET['purchase'],
+            "purchase" => (int)($_GET['purchase'] ?? 0),
+            "agent" => $agent,
             "domain" => $configDomain
         ]);
     }

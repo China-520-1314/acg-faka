@@ -38,6 +38,30 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
     const mobileAdminEnabled = () => Boolean(window.AdminMobile && window.AdminMobile.isEnabled && window.AdminMobile.isEnabled());
+    const openSubstationPremium = row => {
+        component.popup({
+            submit: '/admin/api/user/substationPremium',
+            tab: [{
+                name: row ? i18n('设置分站加价') : i18n('设置所有已有分站的默认加价'),
+                form: [
+                    {title: false, name: 'scope', type: 'input', hide: true},
+                    {title: false, name: 'user_id', type: 'input', hide: true},
+                    {
+                        title: '加价百分比',
+                        name: 'premium',
+                        type: 'input',
+                        placeholder: '0 = 不加价',
+                        tips: '适用于未单独设置分类或商品加价的主站商品。填写 5 表示加价 5%。'
+                    }
+                ]
+            }],
+            assign: {scope: row ? 'single' : 'all', user_id: row?.id ?? '', premium: row?.business?.premium ?? 5},
+            autoPosition: true,
+            width: '480px',
+            done: () => table.refresh()
+        });
+    };
+    $('.btn-substation-premium').on('click', () => openSubstationPremium());
     const inputMeta = (name, attributes) => form => {
         $('.' + form.unique + ' input[name="' + name + '"]').attr(attributes);
     };
@@ -618,6 +642,13 @@
                             })
                         });
                     }
+                },
+                {
+                    icon: 'fa-duotone fa-regular fa-percent text-primary',
+                    title: '设置分站加价',
+                    tips: '设置分站加价',
+                    show: row => Boolean(row?.business && $('.btn-substation-premium').length),
+                    click: (event, value, row) => openSubstationPremium(row)
                 },
                 {
                     icon: 'fa-duotone fa-regular fa-store text-primary',
